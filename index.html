@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>División CAREMT Pro | Registro Clínico y Suministros</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- VISTA 1: ACCESO Y REGISTRO DE ADMINISTRADOR MASTER -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="img/logo-caremt.png" alt="Logo División C.A.R.E.M.T" class="auth-logo">
+        <span class="badge">División CAREMT Pro</span>
+        <h1>Sistema de Registro Clínico y Suministros</h1>
+        <p>Inicia sesión o registra el Administrador Master del sistema.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="tab-btn active">Iniciar Sesión</button>
+        <button type="button" id="tab-master" class="tab-btn">Registrar Admin Master</button>
+      </div>
+
+      <!-- Formulario Iniciar Sesión (Master o Trabajador) -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label for="login-user">Usuario / Admin Master</label>
+          <input type="text" id="login-user" placeholder="Ingresa tu usuario" required>
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Contraseña</label>
+          <input type="password" id="login-pass" placeholder="Ingresa tu contraseña" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar al Sistema</button>
+      </form>
+
+      <!-- Formulario Registrar Admin Master -->
+      <form id="form-master" class="auth-form hidden">
+        <div class="form-group">
+          <label for="master-nombre">Nombre</label>
+          <input type="text" id="master-nombre" placeholder="Ej. Luis" required>
+        </div>
+        <div class="form-group">
+          <label for="master-apellido">Apellido</label>
+          <input type="text" id="master-apellido" placeholder="Ej. Brito" required>
+        </div>
+        <div class="form-group">
+          <label for="master-cedula">Cédula de Identidad</label>
+          <input type="text" id="master-cedula" placeholder="Ej. V-24123456" required>
+        </div>
+        <div class="form-group">
+          <label for="master-grado">Grado de Instrucción</label>
+          <select id="master-grado" required>
+            <option value="">Seleccionar grado de instrucción...</option>
+            <option value="Bachiller">Bachiller</option>
+            <option value="Técnico Medio">Técnico Medio</option>
+            <option value="TSU">TSU</option>
+            <option value="Ingeniero / Licenciado">Ingeniero / Licenciado</option>
+            <option value="Médico / Especialista">Médico / Especialista</option>
+            <option value="Postgrado / Maestría">Postgrado / Maestría</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="master-user">Nombre de Usuario Master</label>
+          <input type="text" id="master-user" placeholder="Elige tu usuario" required>
+        </div>
+        <div class="form-group">
+          <label for="master-pass">Contraseña</label>
+          <input type="password" id="master-pass" placeholder="Mínimo 6 caracteres" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="master-confirm">Repetir Contraseña</label>
+          <input type="password" id="master-confirm" placeholder="Repite la contraseña" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="master-key">Llave de Acceso de Seguridad</label>
+          <input type="password" id="master-key" placeholder="Ingresa la llave maestra" required>
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Registrar Administrador Master</button>
+      </form>
+
+      <p id="auth-message" class="auth-msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- VISTA 2: INTERFAZ PRINCIPAL DEL SISTEMA -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Menú Lateral -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <h2>CAREMT Pro</h2>
+        <span>Clínica y Suministros</span>
+        <button type="button" id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Cerrar menú">&#9776;</button>
+      </div>
+
+      <nav class="sidebar-nav nav-area">
+        <button type="button" class="nav-item active" data-section="dashboard">Panel Principal</button>
+        <button type="button" class="nav-item" data-section="patients">Pacientes</button>
+        <button type="button" class="nav-item" data-section="inventory">Inventario / Almacén</button>
+        <button type="button" class="nav-item" data-section="deliveries">Entregas a Pacientes</button>
+        <button type="button" id="nav-staff-btn" class="nav-item" data-section="staff">Gestión de Personal</button>
+        <button type="button" class="nav-item" data-section="reports">Reportes y Excel</button>
+        <button type="button" class="nav-item" data-section="manual">Manual de Usuario</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <strong id="active-user-name">Admin Master</strong>
+          <small id="active-user-role">Acceso Total</small>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-outline btn-block">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <!-- Área de Contenido -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-open-sidebar" class="icon-btn mobile-only" aria-label="Abrir menú">&#9776;</button>
+          <div>
+            <h2 id="section-title">Panel Principal</h2>
+            <span id="section-subtitle" class="topsar-subtitle topbar-subtitle">Registro Clínico y Control de Suministros</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="live-clock" class="clock-chip">--:--:--</span>
+        </div>
+      </header>
+
+      <main id="content-container" class="content-container">
+
+        <!-- PANEL PRINCIPAL -->
+        <section id="view-dashboard" class="view-section">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">Pacientes Registrados</span>
+              <strong id="stat-total-pacientes" class="stat-value">0</strong>
+              <small>Historial clínico activo</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Insumos en Almacén</span>
+              <strong id="stat-total-insumos" class="stat-value">0</strong>
+              <small>Tipos de suministros registrados</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Unidades Disponibles</span>
+              <strong id="stat-total-stock" class="stat-value">0</strong>
+              <small>Existencia total en inventario</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Entregas Realizadas</span>
+              <strong id="stat-total-entregas" class="stat-value">0</strong>
+              <small>Despachos a pacientes</small>
+            </article>
+          </div>
+
+          <div class="card welcome-card">
+            <h3>Bienvenido al Sistema División CAREMT Pro</h3>
+            <p id="master-summary-text">Sistema operativo listo para gestionar pacientes, almacén, entregas, personal y reportes en Excel.</p>
+          </div>
+        </section>
+
+        <!-- PACIENTES -->
+        <section id="view-patients" class="view-section hidden">
+          <div class="card">
+            <h3 id="titulo-form-paciente">Registro de Paciente</h3>
+            <form id="form-paciente" class="grid-form">
+              <input type="hidden" id="paciente-id">
+              <div class="form-group">
+                <label for="paciente-cedula">Cédula de Identidad</label>
+                <input type="text" id="paciente-cedula" placeholder="Ej. V-24123456" required>
+              </div>
+              <div class="form-group">
+                <label for="paciente-nombre">Nombre y Apellido</label>
+                <input type="text" id="paciente-nombre" placeholder="Ej. María González" required>
+              </div>
+              <div class="form-group">
+                <label for="paciente-nacimiento">Fecha de Nacimiento</label>
+                <input type="date" id="paciente-nacimiento" required>
+              </div>
+              <div class="form-group">
+                <label for="paciente-edad">Edad</label>
+                <input type="number" id="paciente-edad" min="0" max="120" placeholder="Automática" readonly required>
+              </div>
+              <div class="form-group">
+                <label for="paciente-sexo">Sexo</label>
+                <select id="paciente-sexo" required>
+                  <option value="">Seleccionar...</option>
+                  <option value="Femenino">Femenino</option>
+                  <option value="Masculino">Masculino</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paciente-telefono">Teléfono</label>
+                <input type="text" id="paciente-telefono" placeholder="Ej. 0414-1234567">
+              </div>
+              <div class="form-group">
+                <label for="paciente-programa">Programa / Consulta</label>
+                <select id="paciente-programa" required>
+                  <option value="Cardiovascular">Cardiovascular</option>
+                  <option value="Endocrino-Metabólico">Endocrino-Metabólico</option>
+                  <option value="Renal">Renal</option>
+                  <option value="Oncología">Oncología</option>
+                  <option value="Tabaco / Otro">Tabaco / Otro</option>
+                </select>
+              </div>
+              <div class="form-group full-width">
+                <label for="paciente-diagnostico">Observación Clínica / Diagnóstico</label>
+                <input type="text" id="paciente-diagnostico" placeholder="Ej. Hipertensión arterial controlada" required>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" id="btn-guardar-paciente" class="btn btn-primary">Guardar Paciente</button>
+                <button type="button" id="btn-cancelar-paciente" class="btn btn-outline hidden">Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <h3>Listado de Pacientes</h3>
+              <input type="search" id="buscar-paciente" class="search-input" placeholder="Buscar por cédula o nombre...">
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cédula</th>
+                    <th>Nombre Completo</th>
+                    <th>Fecha Nac. / Edad</th>
+                    <th>Sexo</th>
+                    <th>Teléfono</th>
+                    <th>Programa</th>
+                    <th>Diagnóstico</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-pacientes-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVENTARIO / ALMACÉN -->
+        <section id="view-inventory" class="view-section hidden">
+          <div class="card">
+            <h3 id="titulo-form-insumo">Registro de Suministro Médico</h3>
+            <form id="form-insumo" class="grid-form">
+              <input type="hidden" id="insumo-id">
+              <div class="form-group">
+                <label for="insumo-codigo">Código / Lote</label>
+                <input type="text" id="insumo-codigo" placeholder="Ej. MED-001" required>
+              </div>
+              <div class="form-group">
+                <label for="insumo-nombre">Nombre del Insumo o Medicamento</label>
+                <input type="text" id="insumo-nombre" placeholder="Ej. Losartán Potásico 50mg" required>
+              </div>
+              <div class="form-group">
+                <label for="insumo-categoria">Categoría</label>
+                <select id="insumo-categoria" required>
+                  <option value="Medicamento">Medicamento</option>
+                  <option value="Insulina">Insulina</option>
+                  <option value="Material Médico-Quirúrgico">Material Médico-Quirúrgico</option>
+                  <option value="Reactivo / Laboratorio">Reactivo / Laboratorio</option>
+                  <option value="Insumo General">Insumo General</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="insumo-unidad">Presentación / Unidad</label>
+                <input type="text" id="insumo-unidad" placeholder="Ej. Tabletas / Cajas / Frascos" required>
+              </div>
+              <div class="form-group">
+                <label for="insumo-cantidad">Cantidad en Stock</label>
+                <input type="number" id="insumo-cantidad" min="0" placeholder="Ej. 100" required>
+              </div>
+              <div class="form-group">
+                <label for="insumo-vencimiento">Fecha de Vencimiento</label>
+                <input type="date" id="insumo-vencimiento" required>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" id="btn-guardar-insumo" class="btn btn-primary">Guardar Suministro</button>
+                <button type="button" id="btn-cancelar-insumo" class="btn btn-outline hidden">Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <h3>Existencia en Almacén</h3>
+              <input type="search" id="buscar-insumo" class="search-input" placeholder="Buscar por código o insumo...">
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código / Lote</th>
+                    <th>Insumo</th>
+                    <th>Categoría</th>
+                    <th>Unidad</th>
+                    <th>Stock Disponible</th>
+                    <th>Vencimiento</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-inventario-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ENTREGAS A PACIENTES -->
+        <section id="view-deliveries" class="view-section hidden">
+          <div class="card">
+            <h3 id="titulo-form-entrega">Registrar Entrega de Suministros</h3>
+            <form id="form-entrega" class="grid-form">
+              <input type="hidden" id="entrega-id">
+              <div class="form-group">
+                <label for="entrega-paciente">Paciente Beneficiario</label>
+                <select id="entrega-paciente" required>
+                  <option value="">Selecciona un paciente...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="entrega-insumo">Suministro a Entregar</label>
+                <select id="entrega-insumo" required>
+                  <option value="">Selecciona un insumo...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="entrega-cantidad">Cantidad Entregada</label>
+                <input type="number" id="entrega-cantidad" min="1" placeholder="Ej. 30" required>
+              </div>
+              <div class="form-group">
+                <label for="entrega-fecha">Fecha de Entrega</label>
+                <input type="date" id="entrega-fecha" required>
+              </div>
+              <div class="form-group full-width">
+                <label for="entrega-observacion">Observación / Récipe</label>
+                <input type="text" id="entrega-observacion" placeholder="Ej. Tratamiento mensual según récipe médico">
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" id="btn-guardar-entrega" class="btn btn-primary">Registrar Entrega</button>
+                <button type="button" id="btn-cancelar-entrega" class="btn btn-outline hidden">Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <h3>Historial de Entregas</h3>
+              <input type="search" id="buscar-entrega" class="search-input" placeholder="Buscar por paciente o insumo...">
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Paciente</th>
+                    <th>Insumo Entregado</th>
+                    <th>Cantidad</th>
+                    <th>Observación</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-entregas-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- GESTIÓN DE PERSONAL -->
+        <section id="view-staff" class="view-section hidden">
+          <div class="card">
+            <h3 id="titulo-form-personal">Inscribir Trabajador / Usuario Operativo</h3>
+            <p class="section-note">Solo el Administrador Master puede inscribir, editar o eliminar trabajadores con su propio usuario y contraseña.</p>
+            <form id="form-personal" class="grid-form">
+              <input type="hidden" id="personal-id">
+              <div class="form-group">
+                <label for="personal-nombre">Nombre Completo del Trabajador</label>
+                <input type="text" id="personal-nombre" placeholder="Ej. Carlos Pérez" required>
+              </div>
+              <div class="form-group">
+                <label for="personal-cedula">Cédula</label>
+                <input type="text" id="personal-cedula" placeholder="Ej. V-20123456" required>
+              </div>
+              <div class="form-group">
+                <label for="personal-usuario">Nombre de Usuario</label>
+                <input type="text" id="personal-usuario" placeholder="Ej. cperez" required>
+              </div>
+              <div class="form-group">
+                <label for="personal-password">Contraseña</label>
+                <input type="password" id="personal-password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+              </div>
+              <div class="form-group">
+                <label for="personal-rol">Rol / Cargo</label>
+                <select id="personal-rol" required>
+                  <option value="Operador Clínico">Operador Clínico</option>
+                  <option value="Encargado de Almacén">Encargado de Almacén</option>
+                  <option value="Asistente Administrativo">Asistente Administrativo</option>
+                </select>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" id="btn-guardar-personal" class="btn btn-primary">Guardar Trabajador</button>
+                <button type="button" id="btn-cancelar-personal" class="btn btn-outline hidden">Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <h3>Personal Registrado</h3>
+              <input type="search" id="buscar-personal" class="search-input" placeholder="Buscar por nombre, cédula o usuario...">
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nombre Completo</th>
+                    <th>Cédula</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-personal-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTES Y EXCEL -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="card">
+            <h3>Exportación de Datos y Reportes</h3>
+            <p>Descarga los listados en formato CSV compatible con Microsoft Excel o imprime el resumen general.</p>
+            <div class="report-actions">
+              <button type="button" id="btn-exportar-pacientes" class="btn btn-success">Exportar Pacientes (Excel)</button>
+              <button type="button" id="btn-exportar-inventario" class="btn btn-success">Exportar Inventario (Excel)</button>
+              <button type="button" id="btn-exportar-entregas" class="btn btn-success">Exportar Entregas (Excel)</button>
+              <button type="button" id="btn-imprimir-reporte" class="btn btn-outline">Imprimir Reporte</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Vista Previa de Resumen General</h3>
+            <div id="resumen-reporte-contenido" class="report-preview"></div>
+          </div>
+        </section>
+
+        <!-- MANUAL DE USUARIO -->
+        <section id="view-manual" class="view-section hidden">
+          <div class="card manual-card">
+            <h3>Manual Rápido de Operación del Sistema</h3>
+            <div class="manual-step">
+              <h4>1. Registro de Administrador Master</h4>
+              <p>En <strong>Registrar Admin Master</strong> completa Nombre, Apellido, Cédula, Grado de Instrucción, Usuario, Contraseña, Repetir Contraseña y la Llave de Acceso (<code>1234</code>).</p>
+            </div>
+            <div class="manual-step">
+              <h4>2. Gestión de Personal</h4>
+              <p>El Administrador Master puede inscribir trabajadores con su propio usuario y contraseña para operar el sistema sin permisos Master.</p>
+            </div>
+            <div class="manual-step">
+              <h4>3. Pacientes, Inventario y Entregas</h4>
+              <p>Cada módulo permite crear, buscar, editar y eliminar registros. Las entregas descuentan y reajustan el stock automáticamente.</p>
+            </div>
+            <div class="manual-step">
+              <h4>4. Reportes y Excel</h4>
+              <p>Exporta pacientes, inventario o entregas a Excel (.csv) o imprime el resumen operativo de División CAREMT Pro.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
