@@ -4,7 +4,8 @@ const STORAGE_KEYS = {
   PATIENTS: 'caremt_pacientes',
   INVENTORY: 'caremt_inventario',
   DELIVERIES: 'caremt_entregas',
-  SESSION: 'caremt_sesion_activa'
+  SESSION: 'caremt_sesion_activa',
+  DARK_MODE: 'caremt_dark_mode'
 };
 
 const MASTER_ACCESS_KEY = '1234';
@@ -37,6 +38,7 @@ const btnLogout = document.getElementById('btn-logout');
 const sidebar = document.getElementById('sidebar');
 const btnOpenSidebar = document.getElementById('btn-open-sidebar');
 const btnCloseSidebar = document.getElementById('btn-close-sidebar');
+const btnToggleDarkMode = document.getElementById('toggle-dark-mode');
 
 const SECTION_META = {
   dashboard: {
@@ -68,6 +70,23 @@ const SECTION_META = {
     subtitle: 'Guía rápida de operación del sistema División CAREMT Pro'
   }
 };
+
+function aplicarModoOscuro(activo) {
+  document.body.classList.toggle('dark-mode', activo);
+  if (btnToggleDarkMode) {
+    btnToggleDarkMode.textContent = activo ? 'Modo claro' : 'Modo oscuro';
+  }
+}
+
+aplicarModoOscuro(localStorage.getItem(STORAGE_KEYS.DARK_MODE) === 'true');
+
+if (btnToggleDarkMode) {
+  btnToggleDarkMode.addEventListener('click', () => {
+    const siguienteEstado = !document.body.classList.contains('dark-mode');
+    localStorage.setItem(STORAGE_KEYS.DARK_MODE, String(siguienteEstado));
+    aplicarModoOscuro(siguienteEstado);
+  });
+}
 
 function mostrarMensajeAuth(texto, tipo = '') {
   authMessage.textContent = texto;

@@ -477,6 +477,12 @@ body {
   color: var(--text-muted);
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .clock-chip {
   background: var(--primary-light);
   color: var(--primary-dark);
@@ -763,6 +769,74 @@ body {
   .topbar {
     padding: 14px 18px;
   }
+}
+
+/* =========================================
+   MODO OSCURO
+   ========================================= */
+body.dark-mode {
+  --bg-app: #120d17;
+  --bg-surface: #1d1526;
+  --bg-subtle: #251b30;
+  --text-main: #f3e8ff;
+  --text-muted: #c4b5d4;
+  --border: #3a2a4d;
+}
+
+body.dark-mode .topbar,
+body.dark-mode .card,
+body.dark-mode .stat-card,
+body.dark-mode .auth-card {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+body.dark-mode .topbar-left h2,
+body.dark-mode .card h3,
+body.dark-mode .stat-value,
+body.dark-mode .form-group label,
+body.dark-mode .manual-step h4,
+body.dark-mode .auth-header h1 {
+  color: #f8e8ff;
+}
+
+body.dark-mode .form-group input,
+body.dark-mode .form-group select,
+body.dark-mode .search-input,
+body.dark-mode .report-preview,
+body.dark-mode .manual-step {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+body.dark-mode .form-group input[readonly] {
+  background: #2f223d;
+  color: #ff80ab;
+}
+
+body.dark-mode .data-table td {
+  color: var(--text-main);
+  border-bottom-color: var(--border);
+}
+
+body.dark-mode .data-table tbody tr:nth-child(even) {
+  background: var(--bg-subtle);
+}
+
+body.dark-mode .data-table tbody tr:hover {
+  background: rgba(194, 24, 91, 0.22);
+}
+
+body.dark-mode .btn-outline {
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+body.dark-mode .btn-outline:hover {
+  background: rgba(194, 24, 91, 0.2);
+  color: #ffffff;
 }
 
 /* =========================================
